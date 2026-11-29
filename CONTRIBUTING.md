@@ -1,4 +1,4 @@
-# Contributing to WP MCP Server
+# Contributing to SiteLink MCP
 
 Thanks for helping! Every contribution counts: bug reports, ideas, docs, translations and code.
 

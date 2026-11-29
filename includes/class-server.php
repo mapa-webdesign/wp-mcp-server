@@ -2,19 +2,19 @@
 /**
  * MCP server: REST endpoint + JSON-RPC 2.0 dispatcher (Streamable HTTP transport).
  *
- * @package WPMCPServer
+ * @package SiteLinkMCP
  */
 
-namespace WPMCPServer;
+namespace SiteLinkMCP;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Handles MCP requests on /wp-json/wp-mcp/v1/mcp.
+ * Handles MCP requests on /wp-json/sitelink-mcp/v1/mcp.
  */
 class Server {
 
-	const REST_NAMESPACE = 'wp-mcp/v1';
+	const REST_NAMESPACE = 'sitelink-mcp/v1';
 	const REST_ROUTE     = '/mcp';
 
 	/**
@@ -94,11 +94,11 @@ class Server {
 	 */
 	public function check_permission() {
 		if ( ! Settings::get( 'enabled' ) ) {
-			return new \WP_Error( 'wp_mcp_disabled', __( 'The MCP server is disabled on this site.', 'wp-mcp-server' ), array( 'status' => 503 ) );
+			return new \WP_Error( 'sitelink_mcp_disabled', __( 'The MCP server is disabled on this site.', 'sitelink-mcp' ), array( 'status' => 503 ) );
 		}
 
 		if ( ! is_user_logged_in() ) {
-			return new \WP_Error( 'wp_mcp_unauthorized', __( 'Authentication required. Use an Application Password.', 'wp-mcp-server' ), array( 'status' => 401 ) );
+			return new \WP_Error( 'sitelink_mcp_unauthorized', __( 'Authentication required. Use an Application Password.', 'sitelink-mcp' ), array( 'status' => 401 ) );
 		}
 
 		/**
@@ -107,10 +107,10 @@ class Server {
 		 *
 		 * @param string $capability Default 'edit_posts'.
 		 */
-		$capability = apply_filters( 'wp_mcp_server_required_capability', 'edit_posts' );
+		$capability = apply_filters( 'sitelink_mcp_required_capability', 'edit_posts' );
 
 		if ( ! current_user_can( $capability ) ) {
-			return new \WP_Error( 'wp_mcp_forbidden', __( 'You are not allowed to use the MCP server.', 'wp-mcp-server' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'sitelink_mcp_forbidden', __( 'You are not allowed to use the MCP server.', 'sitelink-mcp' ), array( 'status' => 403 ) );
 		}
 
 		return true;
@@ -226,7 +226,7 @@ class Server {
 
 		$instructions = sprintf(
 			/* translators: %s: site name */
-			__( 'You are connected to the WordPress site "%s". Call get_site_info first to learn which post types and taxonomies exist. New content is created as draft unless a status is given.', 'wp-mcp-server' ),
+			__( 'You are connected to the WordPress site "%s". Call get_site_info first to learn which post types and taxonomies exist. New content is created as draft unless a status is given.', 'sitelink-mcp' ),
 			wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES )
 		);
 
@@ -236,12 +236,12 @@ class Server {
 				'tools' => array( 'listChanged' => false ),
 			),
 			'serverInfo'      => array(
-				'name'    => 'wp-mcp-server',
-				'title'   => 'WP MCP Server',
-				'version' => WP_MCP_SERVER_VERSION,
+				'name'    => 'sitelink-mcp',
+				'title'   => 'SiteLink MCP',
+				'version' => SITELINK_MCP_VERSION,
 			),
 			/** Filter the instructions sent to the client on initialize. */
-			'instructions'    => apply_filters( 'wp_mcp_server_instructions', $instructions ),
+			'instructions'    => apply_filters( 'sitelink_mcp_instructions', $instructions ),
 		);
 	}
 
@@ -283,7 +283,7 @@ class Server {
 					'content' => array(
 						array(
 							'type' => 'text',
-							'text' => $e->getMessage(),
+							'text' => wp_specialchars_decode( $e->getMessage(), ENT_QUOTES ),
 						),
 					),
 					'isError' => true,

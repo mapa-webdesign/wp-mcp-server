@@ -1,4 +1,4 @@
-# WP MCP Server
+# SiteLink MCP
 
 Turn any WordPress site into a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. AI assistants such as Claude can then read and manage your posts, pages, media and taxonomies through one secure endpoint.
 
@@ -17,8 +17,8 @@ Turn any WordPress site into a [Model Context Protocol](https://modelcontextprot
 
 ## Installation
 
-1. Download this repository as a ZIP (or clone it) into `wp-content/plugins/wp-mcp-server`.
-2. Activate **WP MCP Server** in *Plugins*.
+1. Download this repository as a ZIP (or clone it) into `wp-content/plugins/sitelink-mcp`.
+2. Activate **SiteLink MCP** in *Plugins*.
 3. Go to *Settings → MCP Server* to see your endpoint URL.
 
 ## Connecting a client
@@ -26,7 +26,7 @@ Turn any WordPress site into a [Model Context Protocol](https://modelcontextprot
 The endpoint uses the MCP **Streamable HTTP** transport:
 
 ```
-https://example.com/wp-json/wp-mcp/v1/mcp
+https://example.com/wp-json/sitelink-mcp/v1/mcp
 ```
 
 1. In *Users → Profile → Application Passwords*, create a new password. Ideally use a dedicated user with the *Editor* or *Author* role.
@@ -35,7 +35,7 @@ https://example.com/wp-json/wp-mcp/v1/mcp
 **Claude Code**
 
 ```bash
-claude mcp add --transport http wordpress https://example.com/wp-json/wp-mcp/v1/mcp \
+claude mcp add --transport http wordpress https://example.com/wp-json/sitelink-mcp/v1/mcp \
   --header "Authorization: Basic $(printf 'USERNAME:xxxx xxxx xxxx xxxx xxxx xxxx' | base64)"
 ```
 
@@ -46,7 +46,7 @@ claude mcp add --transport http wordpress https://example.com/wp-json/wp-mcp/v1/
   "mcpServers": {
     "wordpress": {
       "type": "http",
-      "url": "https://example.com/wp-json/wp-mcp/v1/mcp",
+      "url": "https://example.com/wp-json/sitelink-mcp/v1/mcp",
       "headers": { "Authorization": "Basic BASE64_OF_USERNAME:APP_PASSWORD" }
     }
   }
@@ -79,7 +79,7 @@ Publishing (`publish`, `future`, `private`) additionally requires the post type'
 ## Adding your own tools
 
 ```php
-add_filter( 'wp_mcp_server_tools', function ( $tools ) {
+add_filter( 'sitelink_mcp_tools', function ( $tools ) {
 	$tools['count_comments'] = array(
 		'description' => 'Count approved comments on the site.',
 		'inputSchema' => array( 'type' => 'object', 'properties' => new stdClass() ),
@@ -93,15 +93,15 @@ add_filter( 'wp_mcp_server_tools', function ( $tools ) {
 } );
 ```
 
-Throw `WPMCPServer\Tool_Error` (or return a `WP_Error`) to send an error message back to the model.
+Throw `SiteLinkMCP\Tool_Error` (or return a `WP_Error`) to send an error message back to the model.
 
 ## Hooks
 
 | Hook | Type | Purpose |
 |---|---|---|
-| `wp_mcp_server_tools` | filter | Add, change or remove tools |
-| `wp_mcp_server_required_capability` | filter | Capability needed to use the endpoint at all (default `edit_posts`) |
-| `wp_mcp_server_instructions` | filter | Instructions sent to the client on `initialize` |
+| `sitelink_mcp_tools` | filter | Add, change or remove tools |
+| `sitelink_mcp_required_capability` | filter | Capability needed to use the endpoint at all (default `edit_posts`) |
+| `sitelink_mcp_instructions` | filter | Instructions sent to the client on `initialize` |
 
 ## Security notes
 

@@ -2,10 +2,10 @@
 /**
  * Exception for errors that should be reported back to the model.
  *
- * @package WPMCPServer
+ * @package SiteLinkMCP
  */
 
-namespace WPMCPServer;
+namespace SiteLinkMCP;
 
 defined( 'ABSPATH' ) || exit;
 

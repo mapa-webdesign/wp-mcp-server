@@ -2,10 +2,10 @@
 /**
  * Tool registry and built-in tools.
  *
- * @package WPMCPServer
+ * @package SiteLinkMCP
  */
 
-namespace WPMCPServer;
+namespace SiteLinkMCP;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * - capability   (string)   Capability the current user needs to see/use the tool.
  * - write        (bool)     True if the tool changes data (hidden in read-only mode).
  *
- * Third-party plugins can add tools via the `wp_mcp_server_tools` filter.
+ * Third-party plugins can add tools via the `sitelink_mcp_tools` filter.
  */
 class Tools {
 
@@ -43,7 +43,7 @@ class Tools {
 			 *
 			 * @param array $tools Tool definitions keyed by tool name.
 			 */
-			$tools = apply_filters( 'wp_mcp_server_tools', $this->builtin_tools() );
+			$tools = apply_filters( 'sitelink_mcp_tools', $this->builtin_tools() );
 
 			$this->tools = array();
 			foreach ( (array) $tools as $name => $tool ) {
@@ -127,21 +127,19 @@ class Tools {
 		$required = isset( $tool['inputSchema']['required'] ) ? (array) $tool['inputSchema']['required'] : array();
 		foreach ( $required as $key ) {
 			if ( ! array_key_exists( $key, $args ) || '' === $args[ $key ] || null === $args[ $key ] ) {
-				throw new Tool_Error( sprintf( 'Missing required argument: %s', $key ) );
+				throw new Tool_Error( esc_html( sprintf( 'Missing required argument: %s', $key ) ) );
 			}
 		}
 
 		$result = call_user_func( $tool['callback'], $args );
 
 		if ( is_wp_error( $result ) ) {
-			throw Tool_Error::from_wp_error( $result );
+			throw new Tool_Error( esc_html( $result->get_error_message() ) );
 		}
 		return $result;
 	}
 
-	/* ---------------------------------------------------------------------
-	 * Built-in tools
-	 * ------------------------------------------------------------------ */
+	// Built-in tools.
 
 	/**
 	 * Built-in tool definitions.
@@ -488,9 +486,9 @@ class Tools {
 			$this->require_post_type( $post_type );
 		}
 
-		$status  = isset( $args['status'] ) ? sanitize_key( $args['status'] ) : 'any';
-		$orderby = isset( $args['orderby'] ) && in_array( $args['orderby'], array( 'date', 'modified', 'title', 'menu_order', 'ID' ), true ) ? $args['orderby'] : 'date';
-		$order   = isset( $args['order'] ) && 'ASC' === strtoupper( (string) $args['order'] ) ? 'ASC' : 'DESC';
+		$status                  = isset( $args['status'] ) ? sanitize_key( $args['status'] ) : 'any';
+		$orderby                 = isset( $args['orderby'] ) && in_array( $args['orderby'], array( 'date', 'modified', 'title', 'menu_order', 'ID' ), true ) ? $args['orderby'] : 'date';
+		$order                   = isset( $args['order'] ) && 'ASC' === strtoupper( (string) $args['order'] ) ? 'ASC' : 'DESC';
 		list( $per_page, $page ) = $this->paging( $args );
 
 		$query = new \WP_Query(
@@ -556,7 +554,7 @@ class Tools {
 		$type      = $this->require_post_type( $post_type );
 
 		if ( ! current_user_can( $type->cap->create_posts ) ) {
-			throw new Tool_Error( sprintf( 'You are not allowed to create items of type "%s".', $post_type ) );
+			throw new Tool_Error( esc_html( sprintf( 'You are not allowed to create items of type "%s".', $post_type ) ) );
 		}
 
 		$data              = $this->post_data_from_args( $args, $type );
@@ -567,7 +565,7 @@ class Tools {
 
 		$id = wp_insert_post( wp_slash( $data ), true );
 		if ( is_wp_error( $id ) ) {
-			throw Tool_Error::from_wp_error( $id );
+			throw new Tool_Error( esc_html( $id->get_error_message() ) );
 		}
 
 		$this->apply_extras( $id, $args );
@@ -590,7 +588,7 @@ class Tools {
 
 		$result = wp_update_post( wp_slash( $data ), true );
 		if ( is_wp_error( $result ) ) {
-			throw Tool_Error::from_wp_error( $result );
+			throw new Tool_Error( esc_html( $result->get_error_message() ) );
 		}
 
 		$this->apply_extras( $post->ID, $args );
@@ -610,7 +608,7 @@ class Tools {
 
 		$result = $force ? wp_delete_post( $post->ID, true ) : wp_trash_post( $post->ID );
 		if ( ! $result ) {
-			throw new Tool_Error( 'The post could not be deleted.' );
+			throw new Tool_Error( esc_html( 'The post could not be deleted.' ) );
 		}
 
 		return array(
@@ -628,8 +626,8 @@ class Tools {
 	 * @throws Tool_Error On failure.
 	 */
 	public function list_terms( array $args ) {
-		$taxonomy = isset( $args['taxonomy'] ) ? sanitize_key( $args['taxonomy'] ) : 'category';
-		$tax      = $this->require_taxonomy( $taxonomy );
+		$taxonomy                = isset( $args['taxonomy'] ) ? sanitize_key( $args['taxonomy'] ) : 'category';
+		$tax                     = $this->require_taxonomy( $taxonomy );
 		list( $per_page, $page ) = $this->paging( $args );
 
 		$query = array(
@@ -649,7 +647,7 @@ class Tools {
 			)
 		);
 		if ( is_wp_error( $terms ) ) {
-			throw Tool_Error::from_wp_error( $terms );
+			throw new Tool_Error( esc_html( $terms->get_error_message() ) );
 		}
 
 		return array(
@@ -671,7 +669,7 @@ class Tools {
 		$tax      = $this->require_taxonomy( $taxonomy );
 
 		if ( ! current_user_can( $tax->cap->edit_terms ) ) {
-			throw new Tool_Error( sprintf( 'You are not allowed to create terms in "%s".', $taxonomy ) );
+			throw new Tool_Error( esc_html( sprintf( 'You are not allowed to create terms in "%s".', $taxonomy ) ) );
 		}
 
 		$result = wp_insert_term(
@@ -684,7 +682,7 @@ class Tools {
 			)
 		);
 		if ( is_wp_error( $result ) ) {
-			throw Tool_Error::from_wp_error( $result );
+			throw new Tool_Error( esc_html( $result->get_error_message() ) );
 		}
 
 		return $this->format_term( get_term( $result['term_id'], $tax->name ) );
@@ -730,7 +728,7 @@ class Tools {
 	public function upload_media_from_url( array $args ) {
 		$url = esc_url_raw( $args['url'], array( 'http', 'https' ) );
 		if ( ! $url ) {
-			throw new Tool_Error( 'Only http(s) URLs are allowed.' );
+			throw new Tool_Error( esc_html( 'Only http(s) URLs are allowed.' ) );
 		}
 
 		$post_id = isset( $args['post_id'] ) ? absint( $args['post_id'] ) : 0;
@@ -745,7 +743,7 @@ class Tools {
 		// download_url() uses wp_safe_remote_get(), which blocks local/private addresses.
 		$tmp = download_url( $url, 60 );
 		if ( is_wp_error( $tmp ) ) {
-			throw Tool_Error::from_wp_error( $tmp );
+			throw new Tool_Error( esc_html( $tmp->get_error_message() ) );
 		}
 
 		$path     = (string) wp_parse_url( $url, PHP_URL_PATH );
@@ -764,7 +762,7 @@ class Tools {
 			if ( file_exists( $tmp ) ) {
 				wp_delete_file( $tmp );
 			}
-			throw Tool_Error::from_wp_error( $id );
+			throw new Tool_Error( esc_html( $id->get_error_message() ) );
 		}
 
 		$this->update_media_fields( $id, $args );
@@ -781,7 +779,7 @@ class Tools {
 	public function update_media( array $args ) {
 		$post = $this->require_post( $args['id'], 'edit_post' );
 		if ( 'attachment' !== $post->post_type ) {
-			throw new Tool_Error( 'This ID is not a media item.' );
+			throw new Tool_Error( esc_html( 'This ID is not a media item.' ) );
 		}
 
 		$this->update_media_fields( $post->ID, $args );
@@ -851,9 +849,7 @@ class Tools {
 		return array( 'items' => $items );
 	}
 
-	/* ---------------------------------------------------------------------
-	 * Helpers
-	 * ------------------------------------------------------------------ */
+	// Helpers.
 
 	/**
 	 * Paging arguments.
@@ -877,10 +873,10 @@ class Tools {
 	private function require_post_type( $post_type ) {
 		$type = get_post_type_object( $post_type );
 		if ( ! $type || ! $type->show_ui ) {
-			throw new Tool_Error( sprintf( 'Unknown post type "%s". Call get_site_info to see available types.', $post_type ) );
+			throw new Tool_Error( esc_html( sprintf( 'Unknown post type "%s". Call get_site_info to see available types.', $post_type ) ) );
 		}
 		if ( ! current_user_can( $type->cap->edit_posts ) ) {
-			throw new Tool_Error( sprintf( 'You are not allowed to edit items of type "%s".', $post_type ) );
+			throw new Tool_Error( esc_html( sprintf( 'You are not allowed to edit items of type "%s".', $post_type ) ) );
 		}
 		return $type;
 	}
@@ -895,7 +891,7 @@ class Tools {
 	private function require_taxonomy( $taxonomy ) {
 		$tax = get_taxonomy( $taxonomy );
 		if ( ! $tax || ! $tax->show_ui ) {
-			throw new Tool_Error( sprintf( 'Unknown taxonomy "%s". Call get_site_info to see available taxonomies.', $taxonomy ) );
+			throw new Tool_Error( esc_html( sprintf( 'Unknown taxonomy "%s". Call get_site_info to see available taxonomies.', $taxonomy ) ) );
 		}
 		return $tax;
 	}
@@ -911,10 +907,10 @@ class Tools {
 	private function require_post( $id, $cap ) {
 		$post = get_post( absint( $id ) );
 		if ( ! $post ) {
-			throw new Tool_Error( sprintf( 'No item with ID %d.', absint( $id ) ) );
+			throw new Tool_Error( esc_html( sprintf( 'No item with ID %d.', absint( $id ) ) ) );
 		}
 		if ( ! current_user_can( $cap, $post->ID ) ) {
-			throw new Tool_Error( sprintf( 'You are not allowed to access item %d.', $post->ID ) );
+			throw new Tool_Error( esc_html( sprintf( 'You are not allowed to access item %d.', $post->ID ) ) );
 		}
 		return $post;
 	}
@@ -952,10 +948,10 @@ class Tools {
 		if ( isset( $args['status'] ) ) {
 			$status = sanitize_key( $args['status'] );
 			if ( ! in_array( $status, array( 'draft', 'pending', 'private', 'publish', 'future' ), true ) ) {
-				throw new Tool_Error( sprintf( 'Invalid status "%s".', $status ) );
+				throw new Tool_Error( esc_html( sprintf( 'Invalid status "%s".', $status ) ) );
 			}
 			if ( in_array( $status, array( 'publish', 'future', 'private' ), true ) && ! current_user_can( $type->cap->publish_posts ) ) {
-				throw new Tool_Error( 'You are not allowed to publish. Use status "draft" or "pending".' );
+				throw new Tool_Error( esc_html( 'You are not allowed to publish. Use status "draft" or "pending".' ) );
 			}
 			$data['post_status'] = $status;
 		}
@@ -975,12 +971,12 @@ class Tools {
 			foreach ( $args['terms'] as $taxonomy => $terms ) {
 				$tax = $this->require_taxonomy( sanitize_key( $taxonomy ) );
 				if ( ! is_object_in_taxonomy( get_post_type( $post_id ), $tax->name ) ) {
-					throw new Tool_Error( sprintf( 'Taxonomy "%s" is not used by this post type.', $tax->name ) );
+					throw new Tool_Error( esc_html( sprintf( 'Taxonomy "%s" is not used by this post type.', $tax->name ) ) );
 				}
 				if ( ! current_user_can( $tax->cap->assign_terms ) ) {
-					throw new Tool_Error( sprintf( 'You are not allowed to assign terms of "%s".', $tax->name ) );
+					throw new Tool_Error( esc_html( sprintf( 'You are not allowed to assign terms of "%s".', $tax->name ) ) );
 				}
-				$terms = array_map(
+				$terms  = array_map(
 					static function ( $term ) {
 						return is_numeric( $term ) ? (int) $term : sanitize_text_field( $term );
 					},
@@ -988,7 +984,7 @@ class Tools {
 				);
 				$result = wp_set_object_terms( $post_id, $terms, $tax->name );
 				if ( is_wp_error( $result ) ) {
-					throw Tool_Error::from_wp_error( $result );
+					throw new Tool_Error( esc_html( $result->get_error_message() ) );
 				}
 			}
 		}
@@ -1000,7 +996,7 @@ class Tools {
 			} elseif ( 'attachment' === get_post_type( $media_id ) ) {
 				set_post_thumbnail( $post_id, $media_id );
 			} else {
-				throw new Tool_Error( sprintf( 'Media item %d does not exist.', $media_id ) );
+				throw new Tool_Error( esc_html( sprintf( 'Media item %d does not exist.', $media_id ) ) );
 			}
 		}
 	}

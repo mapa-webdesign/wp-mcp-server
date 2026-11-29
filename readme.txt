@@ -1,8 +1,8 @@
-=== WP MCP Server ===
+=== SiteLink MCP ===
 Contributors: mapawebdesign
-Tags: mcp, ai, claude, rest api, model context protocol
+Tags: mcp, ai, claude, model context protocol, rest api
 Requires at least: 6.2
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 0.1.0
 License: GPLv2 or later
@@ -12,14 +12,14 @@ Turn your WordPress site into a Model Context Protocol (MCP) server so AI assist
 
 == Description ==
 
-WP MCP Server adds a Model Context Protocol endpoint (Streamable HTTP) to your site. AI assistants such as Claude can then list, read, create and update posts, pages, custom post types, terms and media.
+SiteLink MCP adds a Model Context Protocol endpoint (Streamable HTTP) to your site. AI assistants such as Claude can then list, read, create and update posts, pages, custom post types, terms and media.
 
 * Self-hosted: no external service or account.
 * Authentication with WordPress Application Passwords.
 * Every action is checked against the user's own capabilities.
 * New content is saved as a draft by default.
 * Read-only mode and per-tool switches.
-* Extensible via the `wp_mcp_server_tools` filter.
+* Extensible via the `sitelink_mcp_tools` filter.
 
 Development happens on GitHub: https://github.com/mapa-webdesign/wp-mcp-server
 

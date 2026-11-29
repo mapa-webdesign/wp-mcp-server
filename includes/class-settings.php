@@ -2,10 +2,10 @@
 /**
  * Plugin settings.
  *
- * @package WPMCPServer
+ * @package SiteLinkMCP
  */
 
-namespace WPMCPServer;
+namespace SiteLinkMCP;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Settings {
 
-	const OPTION = 'wp_mcp_server_settings';
+	const OPTION = 'sitelink_mcp_settings';
 
 	/**
 	 * Default values.
